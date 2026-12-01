@@ -4,6 +4,8 @@ import '../db/db.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
+// indra jomok
+
 class BerandaAdminScreen extends StatefulWidget {
   const BerandaAdminScreen({
     super.key,
