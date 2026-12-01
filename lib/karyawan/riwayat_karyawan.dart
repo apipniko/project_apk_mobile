@@ -70,7 +70,7 @@ class _UserRiwayatScreenState extends State<UserRiwayatScreen> {
     await Clipboard.setData(ClipboardData(text: csv));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('CSV riwayat berhasil disalin.')),
+      const SnackBar(content: Text('Data riwayat berhasil disalin.')),
     );
   }
 
@@ -149,7 +149,7 @@ class _UserRiwayatScreenState extends State<UserRiwayatScreen> {
                 title: 'Riwayat presensi',
                 subtitle: 'Pantau kehadiran dan jam kerja',
                 action: IconButton(
-                  tooltip: 'Salin riwayat sebagai CSV',
+                  tooltip: 'Salin tabel riwayat',
                   onPressed: () => _copyCsv(monthRows),
                   icon: const Icon(Icons.download_outlined),
                   style: IconButton.styleFrom(
@@ -287,7 +287,7 @@ class _UserRiwayatScreenState extends State<UserRiwayatScreen> {
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                'Masuk ${row['jamMasuk'] ?? '--'}  ·  Pulang ${row['jamKeluar'] ?? '--'}',
+                                'Masuk ${row['jamMasuk'] ?? '--'}, pulang ${row['jamKeluar'] ?? '--'}',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textMuted,
@@ -297,8 +297,8 @@ class _UserRiwayatScreenState extends State<UserRiwayatScreen> {
                                 const SizedBox(height: 3),
                                 Text(
                                   row['latitudePulang'] == null
-                                      ? 'Lokasi GPS masuk tercatat'
-                                      : 'Lokasi GPS masuk dan pulang tercatat',
+                                      ? 'Lokasi perangkat saat masuk tercatat'
+                                      : 'Lokasi perangkat saat masuk dan pulang tercatat',
                                   style: const TextStyle(
                                     fontSize: 10,
                                     color: AppColors.primary,
@@ -309,7 +309,9 @@ class _UserRiwayatScreenState extends State<UserRiwayatScreen> {
                           ),
                         ),
                         StatusChip(
-                          row['status'] as String,
+                          row['status'] == 'Tepat Waktu'
+                              ? 'Tepat waktu'
+                              : row['status'] as String,
                           bg: row['status'] == 'Tepat Waktu'
                               ? AppColors.mintChip
                               : const Color(0xFFFFF3DF),

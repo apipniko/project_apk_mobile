@@ -19,7 +19,9 @@ class UserProfilScreen extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Keluar dari akun?'),
-        content: const Text('Anda perlu masuk kembali untuk menggunakan RAWAN.'),
+        content: const Text(
+          'Anda perlu masuk kembali untuk menggunakan RAWAN.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -49,7 +51,9 @@ class UserProfilScreen extends StatelessWidget {
             TextField(
               controller: current,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Kata sandi saat ini'),
+              decoration: const InputDecoration(
+                labelText: 'Kata sandi saat ini',
+              ),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -61,7 +65,9 @@ class UserProfilScreen extends StatelessWidget {
             TextField(
               controller: confirmation,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Ulangi kata sandi baru'),
+              decoration: const InputDecoration(
+                labelText: 'Ulangi kata sandi baru',
+              ),
             ),
           ],
         ),
@@ -74,7 +80,9 @@ class UserProfilScreen extends StatelessWidget {
             onPressed: () {
               if (next.text.trim() != confirmation.text.trim()) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Konfirmasi kata sandi tidak sama.')),
+                  const SnackBar(
+                    content: Text('Konfirmasi kata sandi tidak sama.'),
+                  ),
                 );
                 return;
               }
@@ -169,7 +177,10 @@ class UserProfilScreen extends StatelessWidget {
                   Text(
                     '${employee['jabatan']} · ${employee['departemen']}',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   StatusChip(
@@ -195,13 +206,22 @@ class UserProfilScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   _ProfileRow(label: 'NIP', value: employee['nip'] as String),
-                  _ProfileRow(label: 'Email kerja', value: employee['email'] as String),
+                  _ProfileRow(
+                    label: 'Surel kerja',
+                    value: employee['email'] as String,
+                  ),
                   _ProfileRow(
                     label: 'Departemen',
-                    value: employee['departemen'] as String,
+                    value: _nilaiProfil(employee['departemen'] as String),
                   ),
-                  _ProfileRow(label: 'Jabatan', value: employee['jabatan'] as String),
-                  _ProfileRow(label: 'Jadwal kerja', value: employee['jadwal'] as String),
+                  _ProfileRow(
+                    label: 'Jabatan',
+                    value: _nilaiProfil(employee['jabatan'] as String),
+                  ),
+                  _ProfileRow(
+                    label: 'Jadwal kerja',
+                    value: _nilaiProfil(employee['jadwal'] as String),
+                  ),
                   _ProfileRow(
                     label: 'Mulai bekerja',
                     value: employee['mulaiBekerja'] as String,
@@ -223,9 +243,12 @@ class UserProfilScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text(
-                      'Perubahan data pribadi dikelola oleh HR. Hubungi HR bila ada '
+                      'Perubahan data pribadi dikelola oleh tim sumber daya manusia. Hubungi mereka bila ada '
                       'informasi yang perlu diperbarui.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
                     ),
                   ),
                 ],
@@ -238,7 +261,9 @@ class UserProfilScreen extends StatelessWidget {
               label: const Text('Ubah kata sandi'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
           ],
@@ -246,6 +271,19 @@ class UserProfilScreen extends StatelessWidget {
       },
     );
   }
+}
+
+String _nilaiProfil(String value) {
+  const padanan = {
+    'Design': 'Desain',
+    'Engineering': 'Teknologi',
+    'Finance': 'Keuangan',
+    'Marketing': 'Pemasaran',
+    'UI/UX Design': 'Perancang antarmuka dan pengalaman pengguna',
+    'Frontend Engineer': 'Pengembang antarmuka',
+    'Regular - Senin-Jumat': 'Reguler, Senin sampai Jumat',
+  };
+  return padanan[value] ?? value;
 }
 
 class _ProfileRow extends StatelessWidget {
@@ -261,29 +299,29 @@ class _ProfileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(bottom: last ? 0 : 13),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                value.isEmpty ? '-' : value,
-                textAlign: TextAlign.end,
-                style: const TextStyle(
-                  color: AppColors.textDark,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
+    padding: EdgeInsets.only(bottom: last ? 0 : 13),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+          ),
         ),
-      );
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            value.isEmpty ? '-' : value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(
+              color: AppColors.textDark,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

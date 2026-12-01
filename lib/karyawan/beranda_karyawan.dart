@@ -94,6 +94,13 @@ class _UserBerandaScreenState extends State<UserBerandaScreen> {
     return 'Selamat malam';
   }
 
+  String _scheduleInIndonesian(String value) {
+    if (value.toLowerCase().contains('regular')) {
+      return 'Reguler, Senin sampai Jumat';
+    }
+    return value.replaceAll(' - ', ', ');
+  }
+
   Future<void> _loadDashboard() async {
     try {
       final records = await Db.riwayatPresensi(widget.nip);
@@ -303,7 +310,7 @@ class _UserBerandaScreenState extends State<UserBerandaScreen> {
                 children: [
                   const Expanded(
                     child: Text(
-                      'Ringkasan Hari Ini',
+                      'Ringkasan hari ini',
                       style: TextStyle(
                         color: AppColors.textDark,
                         fontSize: 16,
@@ -312,7 +319,7 @@ class _UserBerandaScreenState extends State<UserBerandaScreen> {
                     ),
                   ),
                   Text(
-                    'Update $_now',
+                    'Diperbarui $_now',
                     style: const TextStyle(
                       color: AppColors.textMuted,
                       fontSize: 10,
@@ -322,8 +329,9 @@ class _UserBerandaScreenState extends State<UserBerandaScreen> {
               ),
               const SizedBox(height: 10),
               _TodaySummaryCard(
-                schedule:
-                    _employee?['jadwal'] as String? ?? 'Jadwal belum diatur',
+                schedule: _scheduleInIndonesian(
+                  _employee?['jadwal'] as String? ?? 'Jadwal belum diatur',
+                ),
                 checkIn: checkIn,
                 checkOut: checkOut,
                 status: attendanceStatus,

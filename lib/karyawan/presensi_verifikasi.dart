@@ -52,7 +52,7 @@ class _UserPresensiVerificationScreenState
     if (kIsWeb) {
       setState(() {
         _cameraLoading = false;
-        _error = 'Deteksi wajah tersedia di aplikasi Android. Presensi kamera tidak dapat disimulasikan di web.';
+        _error = 'Pemeriksaan wajah tersedia di aplikasi Android, belum di versi peramban.';
       });
       return;
     }
@@ -81,18 +81,17 @@ class _UserPresensiVerificationScreenState
       }
       _camera = controller;
       setState(() => _cameraLoading = false);
-    } on CameraException catch (error) {
+    } on CameraException {
       if (!mounted) return;
       setState(() {
         _cameraLoading = false;
-        _error =
-            'Kamera tidak dapat dibuka: ${error.description ?? error.code}';
+        _error = 'Kamera tidak dapat dibuka. Periksa izin kamera di pengaturan perangkat.';
       });
-    } on Exception catch (error) {
+    } on Exception {
       if (!mounted) return;
       setState(() {
         _cameraLoading = false;
-        _error = 'Kamera gagal disiapkan: $error';
+        _error = 'Kamera gagal disiapkan. Silakan coba lagi.';
       });
     }
   }
@@ -100,7 +99,7 @@ class _UserPresensiVerificationScreenState
   Future<Position> _currentPosition() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw const DbException(
-        'Layanan lokasi perangkat belum aktif. Aktifkan GPS, lalu coba lagi.',
+        'Layanan lokasi perangkat belum aktif. Aktifkan layanan lokasi, lalu coba lagi.',
       );
     }
     var permission = await Geolocator.checkPermission();
@@ -111,7 +110,7 @@ class _UserPresensiVerificationScreenState
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
       throw const DbException(
-        'Izin lokasi diperlukan untuk mencatat titik GPS presensi.',
+        'Izin lokasi diperlukan untuk mencatat lokasi presensi.',
       );
     }
     return Geolocator.getCurrentPosition(
@@ -173,14 +172,16 @@ class _UserPresensiVerificationScreenState
         _completedAt = time;
         _accuracy = position.accuracy;
       });
-    } on CameraException catch (error) {
+    } on CameraException {
       if (!mounted) return;
       setState(() {
-        _error = 'Pengambilan gambar gagal: ${error.description ?? error.code}';
+        _error = 'Pengambilan foto gagal. Periksa izin kamera, lalu coba lagi.';
       });
-    } on Exception catch (error) {
+    } on Exception {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(
+        () => _error = 'Presensi gagal dicatat. Periksa kamera dan izin lokasi, lalu coba lagi.',
+      );
     } finally {
       await detector?.close();
       if (capturedImage != null) {
@@ -236,7 +237,7 @@ class _UserPresensiVerificationScreenState
                         const SizedBox(width: 10),
                         const Expanded(
                           child: Text(
-                            'Foto hanya diproses sementara untuk mendeteksi satu wajah dan langsung dihapus. Aplikasi tidak mencocokkan identitas wajah atau menyimpan foto. Lokasi GPS dicatat bersama presensi.',
+                            'Foto hanya diproses sementara untuk mendeteksi satu wajah, lalu langsung dihapus. Aplikasi tidak mencocokkan identitas wajah atau menyimpan foto. Lokasi perangkat dicatat bersama presensi.',
                             style: TextStyle(
                               fontSize: 12,
                               height: 1.4,
@@ -432,7 +433,7 @@ class _SuccessContent extends StatelessWidget {
       ),
       const SizedBox(height: 6),
       Text(
-        'Tercatat pukul $time · ${Db.displayDate(Db.dateKey(DateTime.now()))}',
+        'Tercatat pukul $time, ${Db.displayDate(Db.dateKey(DateTime.now()))}',
         textAlign: TextAlign.center,
         style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
       ),
@@ -448,8 +449,8 @@ class _SuccessContent extends StatelessWidget {
             const Divider(height: 22),
             _VerificationRow(
               icon: Icons.location_on_outlined,
-              label: 'Lokasi GPS tercatat',
-              value: 'Akurasi ±${accuracy.round()} m',
+              label: 'Lokasi tercatat',
+              value: 'Ketelitian sekitar ${accuracy.round()} meter',
             ),
           ],
         ),

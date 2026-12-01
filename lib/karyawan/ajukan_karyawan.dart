@@ -110,7 +110,7 @@ class _UserAjukanScreenState extends State<UserAjukanScreen> {
       await _loadSisaCuti();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pengajuan terkirim ke manager divisi')),
+        const SnackBar(content: Text('Pengajuan terkirim ke manajer divisi')),
       );
     } on Exception catch (error) {
       if (!mounted) return;
@@ -147,7 +147,8 @@ class _UserAjukanScreenState extends State<UserAjukanScreen> {
                 const SizedBox(height: 8),
                 const ScreenHeader(
                   title: 'Ajukan izin & cuti',
-                  subtitle: 'Persetujuan berjenjang: manager divisi, lalu HR',
+                  subtitle:
+                      'Persetujuan bertahap: manajer divisi, lalu tim SDM',
                 ),
                 const SizedBox(height: 8),
 
@@ -294,7 +295,7 @@ class _UserAjukanScreenState extends State<UserAjukanScreen> {
                                 ),
                               ),
                               StatusChip(
-                                r['status'] as String,
+                                _statusDalamBahasa(r['status'] as String),
                                 bg: r['status'] == 'Disetujui HR'
                                     ? const Color(0xFFE8F6EE)
                                     : (r['status'] as String).startsWith(
@@ -335,6 +336,9 @@ class _UserAjukanScreenState extends State<UserAjukanScreen> {
     );
   }
 }
+
+String _statusDalamBahasa(String status) =>
+    status.replaceAll('Manager', 'manajer').replaceAll('HR', 'tim SDM');
 
 class _TanggalBox extends StatelessWidget {
   final String label;
