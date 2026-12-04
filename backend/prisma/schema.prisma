@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  KARYAWAN
+  HR_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  INVITED
+}
+
+enum AttendanceStatus {
+  ON_TIME
+  LATE
+  LEAVE
+  ABSENT
+}
+
+enum LeaveCategory {
+  IZIN
+  SAKIT
+  CUTI_TAHUNAN
+  CUTI_KHUSUS
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id                 String        @id @default(cuid())
+  employeeCode       String        @unique @map("employee_code")
+  fullName           String        @map("full_name")
+  email              String        @unique
+  passwordHash       String        @map("password_hash")
+  role               UserRole
+  department         String
+  position           String
+  status             UserStatus    @default(INVITED)
+  annualLeaveQuota   Int           @default(12) @map("annual_leave_quota")
+  faceEmbedding      Json?         @map("face_embedding")
+  faceEnrolledAt     DateTime?     @map("face_enrolled_at")
+  shiftId            String?       @map("shift_id")
+  officeLocationId   String?       @map("office_location_id")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  shift              WorkShift?    @relation(fields: [shiftId], references: [id])
+  officeLocation     OfficeLocation? @relation(fields: [officeLocationId], references: [id])
+  attendances        Attendance[]
+  leaveRequests      LeaveRequest[] @relation("Requester")
+  reviewedRequests   LeaveRequest[] @relation("Reviewer")
+
+  @@map("users")
+}
+
+model OfficeLocation {
+  id           String   @id @default(cuid())
+  name         String
+  address      String
+  latitude     Float
+  longitude    Float
+  radiusMeters Int      @map("radius_meters")
+  users        User[]
+
+  @@map("office_locations")
+}
+
+model WorkShift {
+  id                  String   @id @default(cuid())
+  name                String
+  startTime           String   @map("start_time")
+  endTime             String   @map("end_time")
+  lateToleranceMinutes Int     @map("late_tolerance_minutes")
+  users               User[]
+
+  @@map("work_shifts")
+}
+
+model Attendance {
+  id                 String           @id @default(cuid())
+  userId             String           @map("user_id")
+  attendanceDate     DateTime         @map("attendance_date") @db.Date
+  checkInAt          DateTime?        @map("check_in_at")
+  checkOutAt         DateTime?        @map("check_out_at")
+  checkInLat         Float?           @map("check_in_lat")
+  checkInLng         Float?           @map("check_in_lng")
+  checkOutLat        Float?           @map("check_out_lat")
+  checkOutLng        Float?           @map("check_out_lng")
+  checkInFaceScore   Float?           @map("check_in_face_score")
+  checkOutFaceScore  Float?           @map("check_out_face_score")
+  status             AttendanceStatus
+  workDurationMinutes Int?            @map("work_duration_minutes")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, attendanceDate])
+  @@map("attendances")
+}
+
+model LeaveRequest {
+  id              String       @id @default(cuid())
+  userId          String       @map("user_id")
+  category        LeaveCategory
+  startDate       DateTime     @map("start_date") @db.Date
+  endDate         DateTime     @map("end_date") @db.Date
+  totalDays       Int          @map("total_days")
+  reason          String
+  attachmentUrl   String?      @map("attachment_url")
+  status          LeaveStatus  @default(PENDING)
+  reviewedBy      String?      @map("reviewed_by")
+  reviewedAt      DateTime?    @map("reviewed_at")
+  rejectionReason String?      @map("rejection_reason")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  user            User         @relation("Requester", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer        User?        @relation("Reviewer", fields: [reviewedBy], references: [id])
+
+  @@map("leave_requests")
+}
