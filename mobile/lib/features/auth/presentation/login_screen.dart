@@ -89,12 +89,12 @@ class _LoginScreenState extends State<LoginScreen> {
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('RAWAN', style: TextStyle(fontSize: 30, height: 1.2, fontWeight: FontWeight.w800, color: AppColors.surfaceWhite)),
+                  Text('RAWAN', style: TextStyle(fontSize: 45, height: 1.2, fontWeight: FontWeight.w800, color: AppColors.surfaceWhite)),
                   SizedBox(height: 22),
                   Text(
                     'Rekam Wajah Karyawan (RAWAN), aplikasi absensi kerja berbasis pengenalan wajah.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, height: 1.45, color: AppColors.surfaceWhite),
+                    style: TextStyle(fontSize: 10, height: 1.45, color: AppColors.surfaceWhite),
                   ),
                 ],
               ),
