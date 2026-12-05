@@ -6,6 +6,8 @@ import '../../../core/widgets/rawan_buttons.dart';
 import '../../../core/widgets/rawan_banners.dart';
 import '../../../core/widgets/rawan_text_field.dart';
 import 'auth_provider.dart';
+import 'role_shell.dart';
+import 'auth_gate.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -31,9 +33,22 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final auth = context.read<AuthProvider>();
     final success = await auth.login(email: _emailController.text, password: _passwordController.text, remember: _remember);
-    if (!success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(auth.errorMessage ?? 'Gagal masuk.')));
+    if (!success) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(auth.errorMessage ?? 'Gagal masuk.')),
+        );
+      }
+      return;
     }
+
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const AuthGate(authenticatedHome: RoleShell()),
+      ),
+      (route) => false,
+    );
   }
 
   Future<void> _forgotPassword() async {

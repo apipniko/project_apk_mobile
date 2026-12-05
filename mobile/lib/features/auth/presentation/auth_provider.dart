@@ -6,7 +6,11 @@ import '../data/auth_models.dart';
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({Dio? dio, AuthStorage? storage})
-      : _dio = dio ?? Dio(BaseOptions(baseUrl: ApiEnvironment.baseUrl)),
+      : _dio = dio ?? Dio(BaseOptions(
+          baseUrl: ApiEnvironment.baseUrl,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 15),
+        )),
         _storage = storage ?? AuthStorage() {
     _configureInterceptors();
   }
@@ -58,8 +62,8 @@ class AuthProvider extends ChangeNotifier {
       final data = response.data['data'] as Map<String, dynamic>;
       final accessToken = data['accessToken'] as String;
       final refreshToken = data['refreshToken'] as String;
-      user = RawanUser.fromJson(data['user'] as Map<String, dynamic>);
       await _storage.saveTokens(accessToken: accessToken, refreshToken: refreshToken, remember: remember);
+      user = RawanUser.fromJson(data['user'] as Map<String, dynamic>);
       return true;
     } on DioException catch (error) {
       final responseData = error.response?.data;
