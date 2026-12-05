@@ -51,10 +51,11 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
   }
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf','jpg','jpeg','png']);
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.first;
-    if (file.size > 5 * 1024 * 1024) {
+    final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf','jpg','jpeg','png']);
+    if (files.isEmpty) return;
+    final file = files.first;
+    final size = await file.length();
+    if (size != null && size > 5 * 1024 * 1024) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ukuran lampiran maksimal 5 MB.')));
       return;
     }
