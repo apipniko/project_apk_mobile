@@ -46,3 +46,16 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Flutter / Android / Windows build & cache
+**/build/
+**/.dart_tool/
+**/.gradle/
+**/.idea/
+**/*.iml
+*.log
+
+# Node.js / Backend
+**/node_modules/
+**/dist/
+.env
