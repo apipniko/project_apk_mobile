@@ -112,9 +112,12 @@ class EmployeeProvider extends ChangeNotifier {
   Future<void> enrollFace(List<double> embedding) async {
     try {
       await _dio.post('/employee/face-enroll', data: {'face_embedding': embedding});
+      await _storage.saveFaceEmbedding(embedding);
     } on DioException catch (error) {
       final body = error.response?.data;
       throw Exception(body is Map ? body['message'] : 'Pendaftaran wajah gagal.');
     }
   }
+
+  Future<List<double>?> get faceEmbedding => _storage.faceEmbedding;
 }

@@ -1,8 +1,11 @@
-import 'package:flutter/foundation.dart';
+import 'api_environment_platform_io.dart'
+    if (dart.library.html) 'api_environment_platform_web.dart';
 
 abstract final class ApiEnvironment {
-  static const String baseUrl = String.fromEnvironment(
-    'RAWAN_API_BASE_URL',
-    defaultValue: kIsWeb ? 'http://127.0.0.1:3000/api' : 'http://127.0.0.1:3000/api',
-  );
+  static final String baseUrl = const String.fromEnvironment(
+        'RAWAN_API_BASE_URL',
+        defaultValue: '',
+      ).isNotEmpty
+          ? const String.fromEnvironment('RAWAN_API_BASE_URL')
+          : ApiEnvironmentPlatform.defaultBaseUrl;
 }

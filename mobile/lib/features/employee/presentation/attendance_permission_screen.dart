@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -26,8 +27,14 @@ class _AttendancePermissionScreenState extends State<AttendancePermissionScreen>
     setState(() => _checking = false);
 
     if (camera.isGranted && location.isGranted) {
-      if (!mounted) return;
-      await Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => FaceVerificationScreen(action: widget.action)));
+      final serviceStatus = await Geolocator.isLocationServiceEnabled();
+      if (serviceStatus) {
+        if (!mounted) return;
+        await Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => FaceVerificationScreen(action: widget.action)));
+      } else {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aktifkan layanan lokasi untuk melanjutkan.')));
+      }
     } else {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aktifkan izin kamera dan lokasi untuk melanjutkan.')));

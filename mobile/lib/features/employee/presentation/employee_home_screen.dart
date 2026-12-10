@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/rawan_hero_card.dart';
@@ -18,7 +19,18 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => context.read<EmployeeProvider>().loadDashboard());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await context.read<EmployeeProvider>().loadDashboard();
+      if (!mounted) return;
+      final provider = context.read<EmployeeProvider>();
+      final action = provider.dashboard?.checkInAt != null && provider.dashboard?.checkOutAt == null ? 'pulang' : 'masuk';
+      final cameraGranted = await Permission.camera.isGranted;
+      final locationGranted = await Permission.locationWhenInUse.isGranted;
+      if (!mounted) return;
+      if (!cameraGranted || !locationGranted) {
+        await Navigator.push(context, MaterialPageRoute(builder: (_) => AttendancePermissionScreen(action: action)));
+      }
+    });
   }
 
   String _greeting(String name) {

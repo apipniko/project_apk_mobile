@@ -1,39 +1,72 @@
-# RAWAN (Rekam Wajah Karyawan)
+# RAWAN — Rekam Wajah Karyawan
 
-Monorepo aplikasi presensi berbasis pengenalan wajah.
+Aplikasi absensi berbasis pengenalan wajah untuk karyawan dan HR/Admin.
 
 ## Struktur
 
-- `backend/` — Node.js, Express, TypeScript, Prisma, PostgreSQL
-- `mobile/` — Flutter, Dart, arsitektur feature-first
-- `RAWAN_SPEC.md` — sumber kebenaran tunggal implementasi
+- `backend/` — Express, TypeScript, Prisma, PostgreSQL
+- `mobile/` — Flutter, Provider, Dio
+- `RAWAN_SPEC.md` — spesifikasi UI, API, dan aturan bisnis
 
-## Pengembangan Backend
+## Prasyarat
 
-```sh
+- Node.js 20+
+- PostgreSQL
+- Flutter SDK
+- Android emulator atau perangkat Android pada jaringan yang sama
+
+## Database
+
+Konfigurasi database berada di `backend/.env`.
+
+```powershell
 cd backend
-cp .env.example .env
 npm install
 npx prisma generate
+npx prisma migrate dev
+npm run prisma:seed
+```
+
+## Jalankan Backend
+
+```powershell
+cd backend
 npm run dev
 ```
 
-## Pengembangan Mobile
+API tersedia di `http://localhost:3000/api` dengan health check `http://localhost:3000/api/health`.
 
-```sh
+## Jalankan Flutter
+
+```powershell
 cd mobile
 flutter pub get
+
+# Android emulator
 flutter run --dart-define=RAWAN_API_BASE_URL=http://10.0.2.2:3000/api
+
+# Perangkat Android fisik
+flutter run --dart-define=RAWAN_API_BASE_URL=http://192.168.18.10:3000/api
+
+# Chrome
+flutter run -d chrome
 ```
 
-## Referensi Flutter
+Ganti alamat LAN dengan IPv4 komputer yang menjalankan backend.
 
-A few resources to get you started if this is your first Flutter project:
+## Akun Demo
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- HR/Admin: `admin@perusahaan.id` / `Admin123!`
+- Karyawan: `bintang@perusahaan.id` / `Karyawan123!`
+- Karyawan lain: `alya@perusahaan.id`, `rizky@perusahaan.id`, `citra@perusahaan.id`, atau `daffa@perusahaan.id` dengan sandi `Karyawan123!`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Verifikasi
+
+```powershell
+cd backend
+npm run build
+
+cd ../mobile
+flutter analyze
+flutter test
+```

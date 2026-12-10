@@ -7,7 +7,6 @@ import '../../../core/widgets/rawan_banners.dart';
 import '../../../core/widgets/rawan_text_field.dart';
 import 'auth_provider.dart';
 import 'role_shell.dart';
-import 'auth_gate.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -45,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (_) => const AuthGate(authenticatedHome: RoleShell()),
+        builder: (_) => const RoleShell(),
       ),
       (route) => false,
     );

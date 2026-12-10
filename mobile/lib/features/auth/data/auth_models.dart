@@ -9,6 +9,7 @@ class RawanUser {
     required this.position,
     required this.status,
     required this.faceRegistered,
+    required this.faceEnrolledAt,
   });
 
   final String id;
@@ -20,17 +21,19 @@ class RawanUser {
   final String position;
   final String status;
   final bool faceRegistered;
+  final String? faceEnrolledAt;
 
   factory RawanUser.fromJson(Map<String, dynamic> json) => RawanUser(
-        id: json['id'] as String,
-        employeeCode: json['employeeCode'] as String,
-        fullName: json['fullName'] as String,
-        email: json['email'] as String,
-        role: json['role'] as String,
-        department: json['department'] as String,
-        position: json['position'] as String,
-        status: json['status'] as String,
-        faceRegistered: json['faceRegistered'] as bool? ?? false,
+        id: json['id']?.toString() ?? '',
+        employeeCode: json['employeeCode']?.toString() ?? '',
+        fullName: json['fullName']?.toString() ?? '',
+        email: json['email']?.toString() ?? '',
+        role: (json['role']?.toString() ?? 'KARYAWAN').trim().toUpperCase(),
+        department: json['department']?.toString() ?? '',
+        position: json['position']?.toString() ?? '',
+        status: json['status']?.toString() ?? 'ACTIVE',
+        faceRegistered: json['faceRegistered'] == true,
+        faceEnrolledAt: json['faceEnrolledAt']?.toString(),
       );
 }
 

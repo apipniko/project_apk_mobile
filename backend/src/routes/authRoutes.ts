@@ -32,6 +32,7 @@ function createProfile(user: {
   position: string;
   status: 'ACTIVE' | 'INACTIVE' | 'INVITED';
   faceEmbedding: unknown;
+  faceEnrolledAt: Date | null;
 }) {
   return {
     id: user.id,
@@ -43,6 +44,7 @@ function createProfile(user: {
     position: user.position,
     status: user.status,
     faceRegistered: user.faceEmbedding != null,
+    faceEnrolledAt: user.faceEnrolledAt,
   };
 }
 

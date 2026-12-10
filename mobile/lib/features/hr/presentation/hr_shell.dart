@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../data/hr_provider.dart';
+import 'hr_screens.dart';
+import 'hr_employee_screens.dart';
+import 'hr_leave_screens.dart';
+import 'hr_report_screen.dart';
 
 class HrShell extends StatefulWidget {
   const HrShell({super.key});
@@ -16,14 +22,24 @@ class _HrShellState extends State<HrShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(_labels[_index])),
-      body: Center(child: Text('HALAMAN ${_labels[_index].toUpperCase()} — HR', style: Theme.of(context).textTheme.titleMedium)),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        indicatorColor: AppColors.infoSurface,
-        onDestinationSelected: (value) => setState(() => _index = value),
-        destinations: List.generate(_labels.length, (index) => NavigationDestination(icon: Icon(_icons[index]), label: _labels[index])),
+    return ChangeNotifierProvider(
+      create: (_) => HrProvider(),
+      child: Scaffold(
+        backgroundColor: AppColors.bgCanvas,
+        body: SafeArea(child: switch (_index) {
+          0 => const HrDashboardScreen(),
+          1 => const HrAttendanceScreen(),
+          2 => const HrEmployeeScreen(),
+          3 => const HrLeaveScreen(),
+          4 => const HrReportScreen(),
+          _ => const HrDashboardScreen(),
+        }),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          indicatorColor: AppColors.infoSurface,
+          onDestinationSelected: (value) => setState(() => _index = value),
+          destinations: List.generate(_labels.length, (index) => NavigationDestination(icon: Icon(_icons[index]), label: _labels[index])),
+        ),
       ),
     );
   }

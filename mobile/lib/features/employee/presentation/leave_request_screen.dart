@@ -28,7 +28,13 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
   static const categories = {'IZIN':'Izin','SAKIT':'Sakit','CUTI_TAHUNAN':'Cuti tahunan','CUTI_KHUSUS':'Cuti khusus'};
 
   @override
-  void initState() { super.initState(); _reason.addListener(() => setState(() {})); }
+  void initState() {
+    super.initState();
+    _reason.addListener(() => setState(() {}));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<EmployeeProvider>().loadDashboard();
+    });
+  }
   @override
   void dispose() { _reason.dispose(); super.dispose(); }
 
@@ -120,7 +126,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
     const SizedBox(height: 8),
     InkWell(onTap: _pickFile, child: Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)), child: _attachment == null ? const Column(children: [Icon(Icons.cloud_upload_outlined, size: 36, color: AppColors.primaryAction), SizedBox(height: 8), Text('Unggah berkas pendukung', style: TextStyle(fontWeight: FontWeight.w700)), Text('PDF, JPG, atau PNG', style: TextStyle(color: AppColors.textSecondary, fontSize: 12))]) : Row(children: [const Icon(Icons.description_outlined, color: AppColors.primaryAction), const SizedBox(width: 8), Expanded(child: Text(_attachment!.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700))), IconButton(onPressed: () => setState(() => _attachment = null), icon: const Icon(Icons.close, color: AppColors.statusDanger))]))),
     const SizedBox(height: 16),
-    Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card)), child: const Row(children: [Icon(Icons.beach_access_outlined, color: AppColors.primaryAction), SizedBox(width: 10), Expanded(child: Text('Sisa cuti tahunan', style: TextStyle(fontWeight: FontWeight.w700))), Text('8 hari', style: TextStyle(color: AppColors.primaryAction, fontSize: 16, fontWeight: FontWeight.w800))])),
+    Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card)), child: Row(children: [const Icon(Icons.beach_access_outlined, color: AppColors.primaryAction), const SizedBox(width: 10), const Expanded(child: Text('Sisa cuti tahunan', style: TextStyle(fontWeight: FontWeight.w700))), Text('${context.watch<EmployeeProvider>().dashboard?.profile['annualLeaveQuota'] ?? 0} hari', style: const TextStyle(color: AppColors.primaryAction, fontSize: 16, fontWeight: FontWeight.w800))])),
     const SizedBox(height: 16),
     RawanPrimaryButton(label: 'Kirim pengajuan', loading: _submitting, onPressed: valid ? _submit : null),
   ]);

@@ -21,7 +21,7 @@ const attendanceSchema = z.object({
 });
 
 const faceEnrollSchema = z.object({
-  face_embedding: z.array(z.number()).min(16, 'Vektor wajah tidak lengkap.'),
+  face_embedding: z.array(z.number().finite()).min(16, 'Vektor wajah tidak lengkap.').max(2048, 'Vektor wajah terlalu panjang.'),
 });
 
 const uploadDirectory = process.env.UPLOAD_DIR ?? './uploads';
@@ -83,6 +83,8 @@ router.get('/dashboard', async (request: Request, response: Response, next: Next
         fullName: user.fullName,
         employeeCode: user.employeeCode,
         faceRegistered: user.faceEmbedding != null,
+        faceEnrolledAt: user.faceEnrolledAt,
+        annualLeaveQuota: user.annualLeaveQuota,
       },
     });
   } catch (error) { next(error); }
@@ -91,11 +93,15 @@ router.get('/dashboard', async (request: Request, response: Response, next: Next
 router.post('/face-enroll', async (request: Request, response: Response, next: NextFunction) => {
   try {
     const payload = faceEnrollSchema.parse(request.body);
-    await prisma.user.update({
+    const updatedUser = await prisma.user.update({
       where: { id: request.user!.id },
       data: { faceEmbedding: payload.face_embedding, faceEnrolledAt: new Date() },
+      select: { faceEmbedding: true, faceEnrolledAt: true },
     });
-    return sendSuccess(response, 'Pendaftaran wajah berhasil disimpan.', { faceRegistered: true }, 201);
+    return sendSuccess(response, 'Pendaftaran wajah berhasil disimpan.', {
+      faceRegistered: updatedUser.faceEmbedding != null,
+      faceEnrolledAt: updatedUser.faceEnrolledAt,
+    }, 201);
   } catch (error) { next(error); }
 });
 
@@ -155,7 +161,11 @@ async function processAttendance(request: Request, response: Response, next: Nex
           status,
         },
       });
-      return sendSuccess(response, 'Presensi masuk berhasil dicatat.', attendance, 201);
+      return sendSuccess(response, 'Presensi masuk berhasil dicatat.', {
+        ...attendance,
+        locationName: user.officeLocation.name,
+        presenceStatus: 'SEDANG_BEKERJA',
+      }, 201);
     }
 
     const attendance = await prisma.attendance.findUnique({ where: { userId_attendanceDate: { userId: user.id, attendanceDate } } });
@@ -173,7 +183,11 @@ async function processAttendance(request: Request, response: Response, next: Nex
         workDurationMinutes,
       },
     });
-    return sendSuccess(response, 'Presensi pulang berhasil dicatat.', updated, 200);
+    return sendSuccess(response, 'Presensi pulang berhasil dicatat.', {
+      ...updated,
+      locationName: user.officeLocation.name,
+      presenceStatus: 'SUDAH_PULANG',
+    }, 200);
   } catch (error) { next(error); }
 }
 

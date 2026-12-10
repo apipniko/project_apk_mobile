@@ -8,6 +8,7 @@ class AuthStorage {
   static const _accessTokenKey = 'rawan_access_token';
   static const _refreshTokenKey = 'rawan_refresh_token';
   static const _rememberKey = 'rawan_remember_login';
+  static const _faceEmbeddingKey = 'rawan_face_embedding';
 
   Future<void> saveTokens({required String accessToken, required String refreshToken, required bool remember}) async {
     await _storage.write(key: _accessTokenKey, value: accessToken);
@@ -23,5 +24,24 @@ class AuthStorage {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
     await _storage.delete(key: _rememberKey);
+    await _storage.delete(key: _faceEmbeddingKey);
+  }
+
+  Future<void> saveFaceEmbedding(List<double> embedding) async {
+    await _storage.write(key: _faceEmbeddingKey, value: embedding.join(','));
+  }
+
+  Future<List<double>?> get faceEmbedding async {
+    final value = await _storage.read(key: _faceEmbeddingKey);
+    if (value == null || value.isEmpty) return null;
+    try {
+      return value.split(',').map(double.parse).toList();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> clearFaceEmbedding() async {
+    await _storage.delete(key: _faceEmbeddingKey);
   }
 }

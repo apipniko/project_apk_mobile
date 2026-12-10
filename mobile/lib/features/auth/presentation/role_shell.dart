@@ -9,8 +9,12 @@ class RoleShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = context.watch<AuthProvider>().user?.role;
+    final role = context.watch<AuthProvider>().user?.role.trim().toUpperCase();
     if (role == 'HR_ADMIN') return const HrShell();
-    return const EmployeeShell();
+    if (role == 'KARYAWAN') return const EmployeeShell();
+
+    return const Scaffold(
+      body: Center(child: Text('Peran akun tidak dikenali. Silakan masuk kembali.')),
+    );
   }
 }
