@@ -36,6 +36,6 @@ app.use((_request, response) => {
 
 app.use(globalErrorHandler);
 
-app.listen(port, () => {
-  console.log(`RAWAN API berjalan pada http://localhost:${port}`);
+app.listen(port, '0.0.0.0', () => {
+  console.log(`RAWAN API berjalan pada http://0.0.0.0:${port}`);
 });
