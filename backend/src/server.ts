@@ -7,9 +7,12 @@ import employeeRoutes from './routes/employeeRoutes';
 import hrRoutes from './routes/hrRoutes';
 import { globalErrorHandler } from './middleware/errorHandler';
 import { sendSuccess } from './utils/apiResponse';
+import { validateJwtConfiguration } from './config/jwt';
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
+
+validateJwtConfiguration();
 
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? '*' }));

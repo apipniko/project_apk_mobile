@@ -11,6 +11,23 @@ import { monthRange } from '../utils/business';
 const router = Router();
 router.use(authenticateJWT, requireRole('HR_ADMIN'));
 
+const safeUserSelect = {
+  id: true,
+  employeeCode: true,
+  fullName: true,
+  email: true,
+  role: true,
+  department: true,
+  position: true,
+  status: true,
+  annualLeaveQuota: true,
+  faceEnrolledAt: true,
+  shiftId: true,
+  officeLocationId: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 const getRouteParameter = (request: Request, name: string): string => {
   const value = request.params[name];
   return Array.isArray(value) ? value[0] : value;
@@ -29,7 +46,7 @@ router.get('/dashboard', async (_request: Request, response: Response, next: Nex
       prisma.leaveRequest.count({ where: { status: LeaveStatus.PENDING } }),
       prisma.leaveRequest.findMany({
         where: { status: LeaveStatus.PENDING },
-        include: { user: true },
+        include: { user: { select: safeUserSelect } },
         orderBy: { createdAt: 'asc' },
         take: 5,
       }),
@@ -71,7 +88,7 @@ router.get('/attendances', async (request: Request, response: Response, next: Ne
           { employeeCode: { contains: search, mode: 'insensitive' } },
         ] } } : {}),
       },
-      include: { user: true },
+      include: { user: { select: safeUserSelect } },
       orderBy: { checkInAt: 'asc' },
     });
 
@@ -83,7 +100,7 @@ router.get('/attendances/:id', async (request: Request, response: Response, next
   try {
     const record = await prisma.attendance.findUnique({
       where: { id: getRouteParameter(request, 'id') },
-      include: { user: true },
+      include: { user: { select: safeUserSelect } },
     });
     if (!record) throw new AppError(404, 'Data presensi tidak ditemukan.', 'ATTENDANCE_NOT_FOUND');
 
@@ -113,7 +130,7 @@ router.get('/employees', async (request: Request, response: Response, next: Next
           { email: { contains: search, mode: 'insensitive' } },
         ] } : {}),
       },
-      include: { shift: true, officeLocation: true },
+      select: { ...safeUserSelect, shift: true, officeLocation: true },
       orderBy: { fullName: 'asc' },
     });
     return sendSuccess(response, 'Daftar karyawan berhasil diambil.', employees);
@@ -124,7 +141,7 @@ router.get('/employees/:id', async (request: Request, response: Response, next: 
   try {
     const employee = await prisma.user.findUnique({
       where: { id: getRouteParameter(request, 'id') },
-      include: { shift: true, officeLocation: true },
+      select: { ...safeUserSelect, shift: true, officeLocation: true },
     });
     if (!employee) throw new AppError(404, 'Data karyawan tidak ditemukan.', 'EMPLOYEE_NOT_FOUND');
     return sendSuccess(response, 'Detail karyawan berhasil diambil.', employee);
@@ -135,7 +152,7 @@ const employeeCreateSchema = z.object({
   employee_code: z.string().trim().min(3),
   full_name: z.string().trim().min(3),
   email: z.string().trim().email(),
-  password: z.string().min(8).optional(),
+  password: z.string().min(12, 'Sandi awal minimal 12 karakter.'),
   department: z.string().trim().min(2),
   position: z.string().trim().min(2),
   annual_leave_quota: z.number().int().min(0).default(12),
@@ -156,7 +173,7 @@ router.post('/employees', async (request: Request, response: Response, next: Nex
         employeeCode: payload.employee_code,
         fullName: payload.full_name,
         email: payload.email.toLowerCase(),
-        passwordHash: await bcrypt.hash(payload.password ?? 'Karyawan123!', 12),
+        passwordHash: await bcrypt.hash(payload.password, 12),
         role: UserRole.KARYAWAN,
         department: payload.department,
         position: payload.position,
@@ -165,6 +182,7 @@ router.post('/employees', async (request: Request, response: Response, next: Nex
         shiftId: payload.shift_id,
         officeLocationId: payload.office_location_id,
       },
+      select: safeUserSelect,
     });
     return sendSuccess(response, 'Undangan karyawan berhasil dibuat.', employee, 201);
   } catch (error) { next(error); }
@@ -199,6 +217,7 @@ router.put('/employees/:id', async (request: Request, response: Response, next: 
         ...(payload.shift_id !== undefined ? { shiftId: payload.shift_id } : {}),
         ...(payload.office_location_id !== undefined ? { officeLocationId: payload.office_location_id } : {}),
       },
+      select: safeUserSelect,
     });
     return sendSuccess(response, 'Data karyawan berhasil diperbarui.', updated);
   } catch (error) { next(error); }
@@ -213,6 +232,7 @@ router.patch('/employees/:id/status', async (request: Request, response: Respons
     const updated = await prisma.user.update({
       where: { id: employee.id },
       data: { status: payload.status === 'ACTIVE' ? UserStatus.ACTIVE : UserStatus.INACTIVE },
+      select: safeUserSelect,
     });
     return sendSuccess(response, payload.status === 'ACTIVE' ? 'Akun karyawan diaktifkan.' : 'Akun karyawan dinonaktifkan.', updated);
   } catch (error) { next(error); }
@@ -223,7 +243,7 @@ router.get('/leave-requests', async (request: Request, response: Response, next:
     const status = typeof request.query.status === 'string' ? request.query.status : 'ALL';
     const records = await prisma.leaveRequest.findMany({
       where: status === 'ALL' ? {} : { status: status as LeaveStatus },
-      include: { user: true, reviewer: true },
+      include: { user: { select: safeUserSelect }, reviewer: { select: safeUserSelect } },
       orderBy: { createdAt: 'desc' },
     });
     const pendingCount = await prisma.leaveRequest.count({ where: { status: LeaveStatus.PENDING } });
@@ -236,7 +256,7 @@ router.get('/leave-requests/:id', async (request: Request, response: Response, n
   try {
     const record = await prisma.leaveRequest.findUnique({
       where: { id: getRouteParameter(request, 'id') },
-      include: { user: true, reviewer: true },
+      include: { user: { select: safeUserSelect }, reviewer: { select: safeUserSelect } },
     });
     if (!record) throw new AppError(404, 'Pengajuan tidak ditemukan.', 'LEAVE_REQUEST_NOT_FOUND');
     return sendSuccess(response, 'Detail pengajuan berhasil diambil.', record);
@@ -245,7 +265,7 @@ router.get('/leave-requests/:id', async (request: Request, response: Response, n
 
 router.patch('/leave-requests/:id/approve', async (request: Request, response: Response, next: NextFunction) => {
   try {
-    const leave = await prisma.leaveRequest.findUnique({ where: { id: getRouteParameter(request, 'id') }, include: { user: true } });
+    const leave = await prisma.leaveRequest.findUnique({ where: { id: getRouteParameter(request, 'id') }, include: { user: { select: safeUserSelect } } });
     if (!leave) throw new AppError(404, 'Pengajuan tidak ditemukan.', 'LEAVE_REQUEST_NOT_FOUND');
     if (leave.status !== LeaveStatus.PENDING) throw new AppError(409, 'Pengajuan sudah diproses.', 'LEAVE_REQUEST_ALREADY_PROCESSED');
 
@@ -284,7 +304,7 @@ router.patch('/leave-requests/:id/approve', async (request: Request, response: R
           reviewedAt: new Date(),
           rejectionReason: null,
         },
-        include: { user: true },
+        include: { user: { select: safeUserSelect } },
       });
     });
 

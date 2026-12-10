@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { UserRole } from '@prisma/client';
 import { AppError } from './errorHandler';
+import { getAccessTokenSecret } from '../config/jwt';
 
 export interface AuthUser {
   id: string;
@@ -27,11 +28,15 @@ export function authenticateJWT(request: Request, _response: Response, next: Nex
   try {
     const payload = jwt.verify(
       authorization.slice(7),
-      process.env.JWT_ACCESS_SECRET ?? 'rawan-access-secret-local-development',
+      getAccessTokenSecret(),
     ) as AuthUser;
     request.user = payload;
     next();
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('JWT_')) {
+      throw error;
+    }
+    if (error instanceof AppError) throw error;
     throw new AppError(401, 'Sesi telah berakhir. Silakan masuk kembali.', 'INVALID_OR_EXPIRED_TOKEN');
   }
 }

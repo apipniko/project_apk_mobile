@@ -285,7 +285,7 @@ class _HrEmployeeFormScreenState extends State<HrEmployeeFormScreen> {
       DropdownButtonFormField<String>(initialValue: _status, decoration: const InputDecoration(labelText: 'Status karyawan'), items: const [('ACTIVE', 'Aktif'), ('INACTIVE', 'Nonaktif')].map((e) => DropdownMenuItem(value: e.$1, child: Text(e.$2))).toList(), onChanged: (v) { if (v != null) setState(() => _status = v); }),
       if (widget.employee == null) ...[
         const SizedBox(height: 10),
-        TextFormField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'Sandi awal (opsional)', helperText: 'Jika kosong, sistem menggunakan Karyawan123!'), validator: (v) => v == null || v.isEmpty || v.length >= 8 ? null : 'Sandi minimal 8 karakter'),
+        TextFormField(controller: _password, obscureText: true, decoration: const InputDecoration(labelText: 'Sandi awal', helperText: 'Gunakan minimal 12 karakter.'), validator: (v) => v != null && v.length >= 12 ? null : 'Sandi minimal 12 karakter'),
         const SizedBox(height: 6),
         CheckboxListTile(contentPadding: EdgeInsets.zero, value: _sendInvitation, onChanged: (v) => setState(() => _sendInvitation = v ?? false), title: const Text('Kirim undangan lewat email', style: TextStyle(fontWeight: FontWeight.w700)), subtitle: const Text('Tautan aktivasi berlaku 72 jam.'), controlAffinity: ListTileControlAffinity.leading),
       ],
@@ -316,7 +316,7 @@ class _HrEmployeeFormScreenState extends State<HrEmployeeFormScreen> {
     try {
       final provider = context.read<HrProvider>();
       if (widget.employee == null) {
-        await provider.createEmployee({...payload, if (_password.text.isNotEmpty) 'password': _password.text});
+        await provider.createEmployee({...payload, 'password': _password.text});
       } else {
         final id = widget.employee!['id'].toString();
         await provider.updateEmployee(id, payload);

@@ -11,50 +11,96 @@ Aplikasi absensi berbasis pengenalan wajah untuk karyawan dan HR/Admin.
 ## Prasyarat
 
 - Node.js 20+
-- PostgreSQL
 - Flutter SDK
-- Android emulator atau perangkat Android pada jaringan yang sama
+- Proyek Supabase untuk database PostgreSQL
+- Android emulator atau perangkat Android
 
-## Database
+## Setup untuk setiap developer
 
-Konfigurasi database berada di `backend/.env`.
+Untuk demo tim, gunakan database Supabase development yang terpisah dari branch
+`main` production. Setiap developer menjalankan backend di komputernya sendiri
+dan mengatur file `backend/.env` secara lokal. Jangan commit atau membagikan file
+`.env`; gunakan connection string **Session pooler** dari Supabase.
+
+Dari root repository, salin template:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Isi `DATABASE_URL` dan `DIRECT_URL` dengan URI Session pooler. Buat nilai
+`JWT_ACCESS_SECRET` dan `JWT_REFRESH_SECRET` yang berbeda dan acak, misalnya
+jalankan perintah berikut dua kali:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Jalankan backend dari terminal pertama:
 
 ```powershell
 cd backend
 npm install
-npx prisma generate
-npx prisma migrate dev
-npm run prisma:seed
-```
-
-## Jalankan Backend
-
-```powershell
-cd backend
+npm run prisma:generate
+npm run prisma:deploy
 npm run dev
 ```
 
-API tersedia di `http://localhost:3000/api` dengan health check `http://localhost:3000/api/health`.
+API berjalan di `http://localhost:3000/api`. Health check:
+`http://localhost:3000/api/health`.
 
-## Jalankan Flutter
+Jangan jalankan `npm run prisma:seed` pada database production atau database
+development bersama yang sudah berisi data. Seed menghapus data terkait sebelum
+membuat akun demo. Gunakan hanya pada database kosong yang khusus untuk demo.
+
+## Jalankan di web
+
+Buka terminal kedua dari folder `mobile`:
 
 ```powershell
 cd mobile
 flutter pub get
-
-# Android emulator
-flutter run --dart-define=RAWAN_API_BASE_URL=http://10.0.2.2:3000/api
-
-# Perangkat Android fisik
-flutter run --dart-define=RAWAN_API_BASE_URL=http://192.168.18.10:3000/api
-
-# Chrome
-flutter run -d chrome
+flutter run -d chrome --dart-define=RAWAN_API_BASE_URL=http://127.0.0.1:3000/api
 ```
 
-Ganti alamat LAN dengan IPv4 komputer yang menjalankan backend.
+Web dan backend harus berjalan di komputer yang sama, kecuali backend sudah
+di-host pada alamat yang dapat dijangkau.
+
+## Jalankan di Android
+
+### Emulator
+
+```powershell
+cd mobile
+flutter pub get
+flutter run --dart-define=RAWAN_API_BASE_URL=http://10.0.2.2:3000/api
+```
+
+### HP fisik pada Wi-Fi yang sama
+
+1. Sambungkan HP dan komputer yang menjalankan backend ke Wi-Fi yang sama.
+2. Jalankan `ipconfig` di komputer dan cari IPv4 address, misalnya
+   `192.168.1.15`.
+3. Pastikan Windows Firewall mengizinkan Node.js pada jaringan privat, lalu
+   buka `http://192.168.1.15:3000/api/health` dari browser HP.
+4. Jalankan aplikasi atau buat APK dengan IP komputer tersebut:
+
+```powershell
+cd mobile
+flutter run --dart-define=RAWAN_API_BASE_URL=http://192.168.1.15:3000/api
+flutter build apk --debug --dart-define=RAWAN_API_BASE_URL=http://192.168.1.15:3000/api
+```
+
+APK demo hasil build ada di `mobile/build/app/outputs/flutter-apk/app-debug.apk`.
+Salin APK ke HP dan izinkan instalasi dari sumber tersebut jika diminta Android.
+Setiap developer perlu memakai IP komputernya sendiri. Backend di komputer itu
+harus tetap berjalan dan HP harus berada di Wi-Fi yang sama. Untuk akses dari
+jaringan berbeda, host backend dengan HTTPS lalu build ulang APK dengan URL
+publiknya.
 
 ## Akun Demo
+
+Akun berikut tersedia hanya jika seed sudah dijalankan pada database demo:
 
 - HR/Admin: `admin@perusahaan.id` / `Admin123!`
 - Karyawan: `bintang@perusahaan.id` / `Karyawan123!`

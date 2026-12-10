@@ -22,13 +22,7 @@ class AuthProvider extends ChangeNotifier {
   String? errorMessage;
 
   List<String> get _apiCandidates {
-    final primary = ApiEnvironment.baseUrl;
-    const fallbacks = <String>[
-      'http://192.168.0.233:3000/api',
-      'http://10.0.2.2:3000/api',
-      'http://127.0.0.1:3000/api',
-    ];
-    return <String>{primary, ...fallbacks}.toList();
+    return [ApiEnvironment.baseUrl];
   }
 
   void _configureInterceptors() {

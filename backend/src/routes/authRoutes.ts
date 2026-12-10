@@ -6,6 +6,7 @@ import { prisma } from '../config/prisma';
 import { authenticateJWT } from '../middleware/auth';
 import { AppError } from '../middleware/errorHandler';
 import { sendSuccess } from '../utils/apiResponse';
+import { getAccessTokenSecret, getRefreshTokenSecret } from '../config/jwt';
 
 const router = Router();
 
@@ -52,8 +53,8 @@ function createTokens(profile: ReturnType<typeof createProfile>): {
   accessToken: string;
   refreshToken: string;
 } {
-  const accessSecret = process.env.JWT_ACCESS_SECRET ?? 'rawan-access-secret-local-development';
-  const refreshSecret = process.env.JWT_REFRESH_SECRET ?? 'rawan-refresh-secret-local-development';
+  const accessSecret = getAccessTokenSecret();
+  const refreshSecret = getRefreshTokenSecret();
   const payload = {
     id: profile.id,
     role: profile.role,
@@ -95,7 +96,7 @@ router.post('/login', async (request: Request, response: Response, next: NextFun
 router.post('/refresh', async (request: Request, response: Response, next: NextFunction) => {
   try {
     const { refreshToken } = refreshSchema.parse(request.body);
-    const refreshSecret = process.env.JWT_REFRESH_SECRET ?? 'rawan-refresh-secret-local-development';
+    const refreshSecret = getRefreshTokenSecret();
 
     let payload: jwt.JwtPayload;
     try {

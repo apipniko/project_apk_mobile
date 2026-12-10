@@ -18,6 +18,9 @@ migrate_working_dir/
 *.iws
 .idea/
 
+# Local VS Code workspace configuration
+.vscode/
+
 # The .vscode folder contains launch configuration and tasks you configure in
 # VS Code which you may wish to be included in version control, so this line
 # is commented out by default.
@@ -51,6 +54,7 @@ app.*.map.json
 **/build/
 **/.dart_tool/
 **/.gradle/
+**/.kotlin/
 **/.idea/
 **/*.iml
 *.log
@@ -59,3 +63,5 @@ app.*.map.json
 **/node_modules/
 **/dist/
 .env
+.env.*
+!.env.example
