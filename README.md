@@ -60,7 +60,7 @@ Buka terminal kedua dari folder `mobile`:
 ```powershell
 cd mobile
 flutter pub get
-flutter run -d chrome --dart-define=RAWAN_API_BASE_URL=http://127.0.0.1:3000/api
+flutter run -d chrome --dart-define=RAWAN_API_BASE_URL=http://192.168.101.2:3000/api
 ```
 
 Web dan backend harus berjalan di komputer yang sama, kecuali backend sudah
@@ -116,3 +116,7 @@ cd ../mobile
 flutter analyze
 flutter test
 ```
+
+# Run web
+cd mobile
+flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080 --dart-define=RAWAN_API_BASE_URL=http://192.168.101.2:3000/api

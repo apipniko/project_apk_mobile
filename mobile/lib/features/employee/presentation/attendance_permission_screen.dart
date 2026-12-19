@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../core/theme/app_colors.dart';
@@ -19,25 +20,37 @@ class _AttendancePermissionScreenState extends State<AttendancePermissionScreen>
 
   Future<void> _requestPermissions() async {
     setState(() => _checking = true);
-    await [Permission.camera, Permission.locationWhenInUse].request();
-    if (!mounted) return;
-
-    final camera = await Permission.camera.status;
-    final location = await Permission.locationWhenInUse.status;
-    setState(() => _checking = false);
-
-    if (camera.isGranted && location.isGranted) {
-      final serviceStatus = await Geolocator.isLocationServiceEnabled();
-      if (serviceStatus) {
+    try {
+      if (kIsWeb) {
+        // Browsers manage camera and location access through their own permission prompts.
         if (!mounted) return;
         await Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => FaceVerificationScreen(action: widget.action)));
-      } else {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aktifkan layanan lokasi untuk melanjutkan.')));
+        return;
       }
-    } else {
+
+      await [Permission.camera, Permission.locationWhenInUse].request();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aktifkan izin kamera dan lokasi untuk melanjutkan.')));
+      final camera = await Permission.camera.status;
+      final location = await Permission.locationWhenInUse.status;
+      if (!mounted) return;
+
+      if (camera.isGranted && location.isGranted) {
+        final serviceStatus = await Geolocator.isLocationServiceEnabled();
+        if (!mounted) return;
+        if (serviceStatus) {
+          await Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => FaceVerificationScreen(action: widget.action)));
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aktifkan layanan lokasi untuk melanjutkan.')));
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aktifkan izin kamera dan lokasi untuk melanjutkan.')));
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Tidak dapat memeriksa izin: $error')));
+      }
+    } finally {
+      if (mounted) setState(() => _checking = false);
     }
   }
 
@@ -54,7 +67,11 @@ class _AttendancePermissionScreenState extends State<AttendancePermissionScreen>
                 const SizedBox(height: 24),
                 const Text('Akses kamera dan lokasi diperlukan', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 10),
-                const Text('Aktifkan kedua akses di pengaturan perangkat sebelum melanjutkan presensi.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.textSecondary, height: 1.5)),
+                Text(kIsWeb
+                    ? 'Browser akan meminta akses kamera sekarang dan lokasi saat Anda mengirim presensi.'
+                    : 'Aktifkan kedua akses di pengaturan perangkat sebelum melanjutkan presensi.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.textSecondary, height: 1.5)),
                 const SizedBox(height: 24),
                 _PermissionCard(icon: Icons.camera_alt_outlined, title: 'Kamera untuk verifikasi wajah', message: 'Membantu memastikan wajah Anda cocok untuk melakukan presensi.'),
                 const SizedBox(height: 12),

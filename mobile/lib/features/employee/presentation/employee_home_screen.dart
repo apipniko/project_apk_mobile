@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
-import 'package:permission_handler/permission_handler.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/rawan_hero_card.dart';
+import '../../auth/presentation/auth_provider.dart';
 import 'employee_provider.dart';
 import 'attendance_permission_screen.dart';
+import 'face_verification_screen.dart';
 
 class EmployeeHomeScreen extends StatefulWidget {
   const EmployeeHomeScreen({super.key});
@@ -21,16 +22,59 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await context.read<EmployeeProvider>().loadDashboard();
-      if (!mounted) return;
-      final provider = context.read<EmployeeProvider>();
-      final action = provider.dashboard?.checkInAt != null && provider.dashboard?.checkOutAt == null ? 'pulang' : 'masuk';
-      final cameraGranted = await Permission.camera.isGranted;
-      final locationGranted = await Permission.locationWhenInUse.isGranted;
-      if (!mounted) return;
-      if (!cameraGranted || !locationGranted) {
-        await Navigator.push(context, MaterialPageRoute(builder: (_) => AttendancePermissionScreen(action: action)));
-      }
     });
+  }
+
+  Future<void> _startAttendance(String action) async {
+    final auth = context.read<AuthProvider>();
+    var faceRegistered = auth.user?.faceRegistered == true;
+
+    if (!faceRegistered) {
+      final refreshed = await auth.refreshCurrentUser();
+      if (!mounted) return;
+      if (!refreshed) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Status pendaftaran wajah belum dapat diperiksa. Periksa koneksi lalu coba lagi.')),
+        );
+        return;
+      }
+      faceRegistered = auth.user?.faceRegistered == true;
+    }
+
+    if (!faceRegistered) {
+      final shouldEnroll = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Wajah belum terdaftar'),
+          content: const Text('Daftarkan wajah terlebih dahulu sebelum melakukan presensi.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Nanti')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Daftarkan')),
+          ],
+        ),
+      );
+      if (!mounted || shouldEnroll != true) return;
+
+      final enrolled = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => const FaceVerificationScreen(action: 'daftar')),
+      );
+      if (!mounted || enrolled != true) return;
+
+      final refreshed = await auth.refreshCurrentUser();
+      if (!mounted) return;
+      if (!refreshed || auth.user?.faceRegistered != true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Pendaftaran wajah berhasil, tetapi statusnya belum dapat diperbarui. Tekan presensi lagi untuk mencoba kembali.')),
+        );
+        return;
+      }
+    }
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => AttendancePermissionScreen(action: action)),
+    );
   }
 
   String _greeting(String name) {
@@ -157,7 +201,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                       color: AppColors.surfaceWhite,
                       borderRadius: BorderRadius.circular(AppRadius.chip),
                       child: InkWell(
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AttendancePermissionScreen(action: hasCheckedIn ? 'pulang' : 'masuk'))),
+                        onTap: () => _startAttendance(hasCheckedIn ? 'pulang' : 'masuk'),
                         borderRadius: BorderRadius.circular(AppRadius.chip),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
