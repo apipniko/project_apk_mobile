@@ -6,6 +6,7 @@ import 'hr_screens.dart';
 import 'hr_employee_screens.dart';
 import 'hr_leave_screens.dart';
 import 'hr_report_screen.dart';
+import 'hr_office_locations_screen.dart';
 
 class HrShell extends StatefulWidget {
   const HrShell({super.key});
@@ -17,8 +18,8 @@ class HrShell extends StatefulWidget {
 class _HrShellState extends State<HrShell> {
   int _index = 0;
 
-  static const _labels = ['Beranda', 'Presensi', 'Karyawan', 'Pengajuan', 'Laporan'];
-  static const _icons = [Icons.dashboard_outlined, Icons.fact_check_outlined, Icons.people_outline, Icons.assignment_outlined, Icons.bar_chart_outlined];
+  static const _labels = ['Beranda', 'Presensi', 'Karyawan', 'Pengajuan', 'Laporan', 'Lokasi'];
+  static const _icons = [Icons.dashboard_outlined, Icons.fact_check_outlined, Icons.people_outline, Icons.assignment_outlined, Icons.bar_chart_outlined, Icons.location_on_outlined];
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +33,7 @@ class _HrShellState extends State<HrShell> {
           2 => const HrEmployeeScreen(),
           3 => const HrLeaveScreen(),
           4 => const HrReportScreen(),
+          5 => const HrOfficeLocationsScreen(),
           _ => const HrDashboardScreen(),
         }),
         bottomNavigationBar: NavigationBar(

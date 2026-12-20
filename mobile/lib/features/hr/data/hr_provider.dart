@@ -43,6 +43,29 @@ class HrProvider extends ChangeNotifier {
     return response.data['data'] as Map<String, dynamic>;
   }
 
+  Future<List<dynamic>> getOfficeLocations() async {
+    final response = await _dio.get('/hr/office-locations');
+    return response.data['data'] as List<dynamic>? ?? [];
+  }
+
+  Future<Map<String, dynamic>> createOfficeLocation(Map<String, dynamic> payload) async {
+    final response = await _dio.post('/hr/office-locations', data: payload);
+    return response.data['data'] as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> updateOfficeLocation(String id, Map<String, dynamic> payload) async {
+    final response = await _dio.put('/hr/office-locations/$id', data: payload);
+    return response.data['data'] as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> updateOfficeLocationEmployees(String id, List<String> employeeIds) async {
+    final response = await _dio.put(
+      '/hr/office-locations/$id/employees',
+      data: {'employee_ids': employeeIds},
+    );
+    return response.data['data'] as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> createEmployee(Map<String, dynamic> payload) async {
     final response = await _dio.post('/hr/employees', data: payload);
     return response.data['data'] as Map<String, dynamic>? ?? {};

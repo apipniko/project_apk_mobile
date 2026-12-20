@@ -7,8 +7,6 @@ import '../../../core/widgets/rawan_status_badge.dart';
 import '../../auth/presentation/auth_provider.dart';
 import '../data/hr_provider.dart';
 import 'hr_leave_screens.dart';
-import 'hr_employee_screens.dart';
-import 'hr_report_screen.dart';
 
 class HrDashboardScreen extends StatefulWidget {
   const HrDashboardScreen({super.key});
@@ -151,7 +149,10 @@ class _HrDashboardScreenState extends State<HrDashboardScreen> {
           const SizedBox(height: 16),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text('Perlu persetujuan', style: Theme.of(context).textTheme.titleMedium),
-            TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HrLeaveScreen())), child: const Text('Lihat semua')),
+            TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+              value: context.read<HrProvider>(),
+              child: const HrLeaveScreen(),
+            ))), child: const Text('Lihat semua')),
           ]),
           if (pending.isEmpty)
             const Text('Tidak ada pengajuan aktif.', style: TextStyle(color: AppColors.textSecondary))
@@ -160,7 +161,10 @@ class _HrDashboardScreenState extends State<HrDashboardScreen> {
               final x = item as Map<String, dynamic>;
               final user = x['user'] as Map<String, dynamic>?;
               return InkWell(
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HrLeaveDetailScreen(id: x['id'].toString()))),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+                  value: context.read<HrProvider>(),
+                  child: HrLeaveDetailScreen(id: x['id'].toString()),
+                ))),
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(14),
@@ -179,18 +183,6 @@ class _HrDashboardScreenState extends State<HrDashboardScreen> {
                 ),
               );
             }),
-          const SizedBox(height: 8),
-          Text('Menu pintasan', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)),
-            child: Row(children: [
-              _QuickMenu(icon: Icons.fact_check_outlined, label: 'Presensi', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HrAttendanceScreen()))),
-              _QuickMenu(icon: Icons.people_outline, label: 'Karyawan', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HrEmployeeScreen()))),
-              _QuickMenu(icon: Icons.bar_chart_outlined, label: 'Laporan', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HrReportScreen()))),
-            ]),
-          ),
         ],
       ),
     );
@@ -219,20 +211,6 @@ class _HeroMetric extends StatelessWidget {
           Text(label, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.surfaceWhite, fontSize: 9, fontWeight: FontWeight.w700)),
         ]),
       );
-}
-
-class _QuickMenu extends StatelessWidget {
-  const _QuickMenu({required this.icon, required this.label, required this.onTap});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Expanded(child: InkWell(onTap: onTap, child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, color: AppColors.primaryAction),
-        const SizedBox(height: 5),
-        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-      ])));
 }
 
 class HrAttendanceScreen extends StatefulWidget {
@@ -330,7 +308,10 @@ class _HrAttendanceScreenState extends State<HrAttendanceScreen> {
             final u = r['user'] as Map<String, dynamic>?;
             final status = r['status']?.toString() ?? '';
             final label = status == 'LATE' ? 'Terlambat' : status == 'LEAVE' ? 'Izin/Cuti' : status == 'ABSENT' ? 'Alpha' : 'Tepat waktu';
-            return InkWell(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HrAttendanceDetailScreen(id: r['id'].toString()))), child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)), child: Row(children: [
+            return InkWell(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+              value: context.read<HrProvider>(),
+              child: HrAttendanceDetailScreen(id: r['id'].toString()),
+            ))), child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)), child: Row(children: [
               CircleAvatar(backgroundColor: AppColors.infoSurface, child: Text(_initials(u?['fullName']?.toString() ?? ''), style: const TextStyle(color: AppColors.primaryAction, fontWeight: FontWeight.w800))),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

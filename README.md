@@ -53,6 +53,12 @@ Jangan jalankan `npm run prisma:seed` pada database production atau database
 development bersama yang sudah berisi data. Seed menghapus data terkait sebelum
 membuat akun demo. Gunakan hanya pada database kosong yang khusus untuk demo.
 
+HR dapat mengelola lokasi kantor dari tab **Lokasi**: menambah lokasi, menentukan
+titik pada peta OpenStreetMap, mengatur radius presensi, dan menetapkan karyawan
+yang sudah ada. Setiap karyawan hanya dapat terhubung ke satu lokasi; menetapkan
+karyawan ke lokasi lain akan memindahkannya dari lokasi sebelumnya. Peta
+memerlukan koneksi internet.
+
 ## Jalankan di web
 
 Buka terminal kedua dari folder `mobile`:
@@ -120,3 +126,7 @@ flutter test
 # Run web
 cd mobile
 flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080 --dart-define=RAWAN_API_BASE_URL=http://192.168.101.2:3000/api
+
+# backend
+cd backend
+npm run dev

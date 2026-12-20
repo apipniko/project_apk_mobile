@@ -148,6 +148,115 @@ router.get('/employees/:id', async (request: Request, response: Response, next: 
   } catch (error) { next(error); }
 });
 
+const officeLocationSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  address: z.string().trim().min(3).max(255),
+  latitude: z.number().finite().min(-90).max(90),
+  longitude: z.number().finite().min(-180).max(180),
+  radius_meters: z.number().int().min(1).max(100_000),
+});
+
+router.get('/office-locations', async (_request: Request, response: Response, next: NextFunction) => {
+  try {
+    const locations = await prisma.officeLocation.findMany({
+      select: {
+        id: true,
+        name: true,
+        address: true,
+        latitude: true,
+        longitude: true,
+        radiusMeters: true,
+        _count: { select: { users: true } },
+      },
+      orderBy: { name: 'asc' },
+    });
+    return sendSuccess(response, 'Daftar lokasi kantor berhasil diambil.', locations);
+  } catch (error) { next(error); }
+});
+
+router.post('/office-locations', async (request: Request, response: Response, next: NextFunction) => {
+  try {
+    const payload = officeLocationSchema.parse(request.body);
+    const location = await prisma.officeLocation.create({
+      data: {
+        name: payload.name,
+        address: payload.address,
+        latitude: payload.latitude,
+        longitude: payload.longitude,
+        radiusMeters: payload.radius_meters,
+      },
+    });
+    return sendSuccess(response, 'Lokasi kantor berhasil ditambahkan.', location, 201);
+  } catch (error) { next(error); }
+});
+
+router.put('/office-locations/:id', async (request: Request, response: Response, next: NextFunction) => {
+  try {
+    const payload = officeLocationSchema.parse(request.body);
+    const id = getRouteParameter(request, 'id');
+    const existing = await prisma.officeLocation.findUnique({ where: { id }, select: { id: true } });
+    if (!existing) throw new AppError(404, 'Lokasi kantor tidak ditemukan.', 'OFFICE_LOCATION_NOT_FOUND');
+
+    const location = await prisma.officeLocation.update({
+      where: { id },
+      data: {
+        name: payload.name,
+        address: payload.address,
+        latitude: payload.latitude,
+        longitude: payload.longitude,
+        radiusMeters: payload.radius_meters,
+      },
+    });
+    return sendSuccess(response, 'Lokasi kantor berhasil diperbarui.', location);
+  } catch (error) { next(error); }
+});
+
+const officeLocationEmployeesSchema = z.object({
+  employee_ids: z.array(z.string().trim().min(1)),
+});
+
+router.put('/office-locations/:id/employees', async (request: Request, response: Response, next: NextFunction) => {
+  try {
+    const payload = officeLocationEmployeesSchema.parse(request.body);
+    const id = getRouteParameter(request, 'id');
+    const location = await prisma.officeLocation.findUnique({ where: { id }, select: { id: true } });
+    if (!location) throw new AppError(404, 'Lokasi kantor tidak ditemukan.', 'OFFICE_LOCATION_NOT_FOUND');
+
+    const employeeIds = [...new Set(payload.employee_ids)];
+    const employees = employeeIds.length === 0
+      ? []
+      : await prisma.user.findMany({
+        where: { id: { in: employeeIds }, role: UserRole.KARYAWAN },
+        select: { id: true },
+      });
+    if (employees.length !== employeeIds.length) {
+      throw new AppError(422, 'Satu atau beberapa karyawan yang dipilih tidak valid.', 'INVALID_EMPLOYEE_SELECTION');
+    }
+
+    await prisma.$transaction(async (transaction) => {
+      await transaction.user.updateMany({
+        where: {
+          role: UserRole.KARYAWAN,
+          officeLocationId: id,
+          ...(employeeIds.length > 0 ? { id: { notIn: employeeIds } } : {}),
+        },
+        data: { officeLocationId: null },
+      });
+      if (employeeIds.length > 0) {
+        await transaction.user.updateMany({
+          where: { id: { in: employeeIds }, role: UserRole.KARYAWAN },
+          data: { officeLocationId: id },
+        });
+      }
+    });
+
+    return sendSuccess(response, 'Karyawan pada lokasi kantor berhasil diperbarui.', {
+      locationId: id,
+      employeeCount: employeeIds.length,
+    });
+  } catch (error) { next(error); }
+});
+
 const employeeCreateSchema = z.object({
   employee_code: z.string().trim().min(3),
   full_name: z.string().trim().min(3),

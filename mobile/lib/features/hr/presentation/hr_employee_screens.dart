@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -47,7 +48,10 @@ class _HrEmployeeScreenState extends State<HrEmployeeScreen> {
           Text('${_employees.length} akun', style: const TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 12),
           RawanPrimaryButton(dark: false, label: '+ Tambah karyawan', onPressed: () async {
-            await Navigator.push(context, MaterialPageRoute(builder: (_) => const HrEmployeeFormScreen()));
+            await Navigator.push(context, MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+              value: context.read<HrProvider>(),
+              child: const HrEmployeeFormScreen(),
+            )));
             await _load();
           }),
           const SizedBox(height: 12),
@@ -82,7 +86,10 @@ class _HrEmployeeScreenState extends State<HrEmployeeScreen> {
               final status = e['status']?.toString();
               final badge = status == 'ACTIVE' ? 'Aktif' : status == 'INACTIVE' ? 'Nonaktif' : 'Diundang';
               return InkWell(onTap: () async {
-                await Navigator.push(context, MaterialPageRoute(builder: (_) => HrEmployeeDetailScreen(id: e['id'].toString())));
+                await Navigator.push(context, MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+                  value: context.read<HrProvider>(),
+                  child: HrEmployeeDetailScreen(id: e['id'].toString()),
+                )));
                 await _load();
               }, child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)), child: Row(children: [
                 CircleAvatar(backgroundColor: AppColors.infoSurface, child: Text(_initials(e['fullName']?.toString() ?? ''), style: const TextStyle(color: AppColors.primaryAction, fontWeight: FontWeight.w900))),
@@ -113,14 +120,39 @@ class HrEmployeeDetailScreen extends StatefulWidget {
 class _HrEmployeeDetailScreenState extends State<HrEmployeeDetailScreen> {
   Map<String, dynamic>? _employee;
   bool _loading = true;
+  String? _error;
 
   Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final data = await context.read<HrProvider>().getEmployeeDetail(widget.id);
       if (mounted) setState(() { _employee = data; _loading = false; });
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = _loadErrorMessage(error);
+          _loading = false;
+        });
+      }
     }
+  }
+
+  String _loadErrorMessage(Object error) {
+    if (error is DioException) {
+      final responseData = error.response?.data;
+      if (responseData is Map && responseData['message'] != null) {
+        return responseData['message'].toString();
+      }
+      final statusCode = error.response?.statusCode;
+      if (statusCode != null) {
+        return 'Gagal memuat data karyawan (HTTP $statusCode).';
+      }
+      return 'Tidak dapat terhubung ke server. Periksa koneksi dan backend.';
+    }
+    return 'Gagal memuat data karyawan: $error';
   }
 
   @override
@@ -144,6 +176,28 @@ class _HrEmployeeDetailScreenState extends State<HrEmployeeDetailScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator(color: AppColors.primaryAction)));
+    if (_error != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Detail karyawan')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_error!, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  onPressed: () => _load(),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Coba lagi'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     if (_employee == null) return const Scaffold(body: Center(child: Text('Data karyawan tidak ditemukan')));
 
     final e = _employee!;
@@ -179,7 +233,10 @@ class _HrEmployeeDetailScreenState extends State<HrEmployeeDetailScreen> {
       ]),
       const SizedBox(height: 16),
       RawanPrimaryButton(dark: false, label: 'Edit data karyawan', onPressed: () async {
-        await Navigator.push(context, MaterialPageRoute(builder: (_) => HrEmployeeFormScreen(employee: e)));
+        await Navigator.push(context, MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+          value: context.read<HrProvider>(),
+          child: HrEmployeeFormScreen(employee: e),
+        )));
         await _load();
       }),
       const SizedBox(height: 8),

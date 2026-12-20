@@ -84,7 +84,10 @@ class _HrLeaveScreenState extends State<HrLeaveScreen> {
             final r = item as Map<String, dynamic>;
             final u = r['user'] as Map<String, dynamic>?;
             final status = r['status']?.toString();
-            return InkWell(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HrLeaveDetailScreen(id: r['id'].toString()))).then((_) => _load()), child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)), child: Row(children: [
+            return InkWell(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+              value: context.read<HrProvider>(),
+              child: HrLeaveDetailScreen(id: r['id'].toString()),
+            ))).then((_) => _load()), child: Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)), child: Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(u?['fullName']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.w800)), Text(r['category']?.toString() ?? '-', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)), const SizedBox(height: 5), Text('${r['totalDays'] ?? 0} hari kerja', style: const TextStyle(fontSize: 12))])),
               RawanStatusBadge(label: _label(status)),
               const Icon(Icons.chevron_right, size: 18),
@@ -100,7 +103,10 @@ class _HrLeaveScreenState extends State<HrLeaveScreen> {
             final r = item as Map<String, dynamic>;
             final u = r['user'] as Map<String, dynamic>?;
             final status = r['status']?.toString();
-            return InkWell(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HrLeaveDetailScreen(id: r['id'].toString()))), child: Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            return InkWell(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+              value: context.read<HrProvider>(),
+              child: HrLeaveDetailScreen(id: r['id'].toString()),
+            ))), child: Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(AppRadius.card), border: Border.all(color: AppColors.borderSubtle)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(u?['fullName']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               Text('${r['category'] ?? '-'} • ${r['totalDays'] ?? 0} hari', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
@@ -182,7 +188,10 @@ class _HrLeaveDetailScreenState extends State<HrLeaveDetailScreen> {
   Future<void> _reject() async {
     final result = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => HrLeaveRejectScreen(id: widget.id)),
+      MaterialPageRoute(builder: (_) => ChangeNotifierProvider.value(
+        value: context.read<HrProvider>(),
+        child: HrLeaveRejectScreen(id: widget.id),
+      )),
     );
     if (result == true && mounted) {
       Navigator.pop(context, true);
