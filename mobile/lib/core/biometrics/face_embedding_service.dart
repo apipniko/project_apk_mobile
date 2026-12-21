@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_litert/native.dart';
+import 'package:flutter_litert/flutter_litert.dart';
 import 'package:image/image.dart' as img;
 
 class FaceEmbeddingService {
@@ -14,9 +14,7 @@ class FaceEmbeddingService {
 
   Future<void> initialize() async {
     if (_interpreter != null) return;
-    if (kIsWeb) {
-      throw UnsupportedError('Inferensi wajah native tidak tersedia pada Flutter Web.');
-    }
+    await initializeWeb();
     _interpreter = await Interpreter.fromAsset(
       'assets/models/rawan_facenet.tflite',
       options: InterpreterOptions()..threads = 4,
