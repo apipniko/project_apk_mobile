@@ -23,6 +23,9 @@ class _AttendancePermissionScreenState extends State<AttendancePermissionScreen>
     try {
       if (kIsWeb) {
         // Browsers manage camera and location access through their own permission prompts.
+        if (widget.action == 'daftar') {
+          await Geolocator.requestPermission();
+        }
         if (!mounted) return;
         await Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => FaceVerificationScreen(action: widget.action)));
         return;
@@ -56,7 +59,10 @@ class _AttendancePermissionScreenState extends State<AttendancePermissionScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Persiapan presensi'), leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context))),
+        appBar: AppBar(
+          title: Text(widget.action == 'daftar' ? 'Persiapan pendaftaran wajah' : 'Persiapan presensi'),
+          leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context)),
+        ),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -65,11 +71,21 @@ class _AttendancePermissionScreenState extends State<AttendancePermissionScreen>
                 const SizedBox(height: 24),
                 Container(width: 84, height: 84, decoration: BoxDecoration(color: AppColors.bgCanvas, borderRadius: BorderRadius.circular(24)), child: const Icon(Icons.tune_rounded, size: 38, color: AppColors.primaryDark)),
                 const SizedBox(height: 24),
-                const Text('Akses kamera dan lokasi diperlukan', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                Text(
+                  widget.action == 'daftar'
+                      ? 'Aktifkan kamera dan lokasi'
+                      : 'Akses kamera dan lokasi diperlukan',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 10),
                 Text(kIsWeb
-                    ? 'Browser akan meminta akses kamera sekarang dan lokasi saat Anda mengirim presensi.'
-                    : 'Aktifkan kedua akses di pengaturan perangkat sebelum melanjutkan presensi.',
+                    ? widget.action == 'daftar'
+                        ? 'Browser akan meminta akses kamera untuk pendaftaran wajah dan lokasi untuk validasi perangkat.'
+                        : 'Browser akan meminta akses kamera sekarang dan lokasi saat Anda mengirim presensi.'
+                    : widget.action == 'daftar'
+                        ? 'Aktifkan kedua akses di awal sebelum melanjutkan pendaftaran atau pembaruan wajah.'
+                        : 'Aktifkan kedua akses di pengaturan perangkat sebelum melanjutkan presensi.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: AppColors.textSecondary, height: 1.5)),
                 const SizedBox(height: 24),

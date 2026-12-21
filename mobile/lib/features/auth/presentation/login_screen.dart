@@ -95,20 +95,19 @@ class _LoginScreenState extends State<LoginScreen> {
             Container(
               width: double.infinity,
               constraints: const BoxConstraints(minHeight: 292),
-              padding: const EdgeInsets.fromLTRB(20, 76, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
               decoration: const BoxDecoration(
-                color: AppColors.primaryDark,
+                color: Color(0xFF1C2838),
                 borderRadius: BorderRadius.only(bottomLeft: Radius.circular(32), bottomRight: Radius.circular(32)),
               ),
-              child: const Column(
+              child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('RAWAN', style: TextStyle(fontSize: 30, height: 1.2, fontWeight: FontWeight.w800, color: AppColors.surfaceWhite)),
-                  SizedBox(height: 22),
-                  Text(
-                    'Rekam Wajah Karyawan (RAWAN), aplikasi absensi kerja berbasis pengenalan wajah.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, height: 1.45, color: AppColors.surfaceWhite),
+                  Image.asset(
+                    'assets/images/rawan_login_logo.png',
+                    width: 250,
+                    height: 250,
+                    fit: BoxFit.contain,
                   ),
                 ],
               ),

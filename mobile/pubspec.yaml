@@ -78,6 +78,7 @@ flutter:
 
   assets:
     - assets/models/rawan_facenet.tflite
+    - assets/images/rawan_login_logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

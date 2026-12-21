@@ -7,7 +7,6 @@ import '../../../core/widgets/rawan_hero_card.dart';
 import '../../auth/presentation/auth_provider.dart';
 import 'employee_provider.dart';
 import 'attendance_permission_screen.dart';
-import 'face_verification_screen.dart';
 
 class EmployeeHomeScreen extends StatefulWidget {
   const EmployeeHomeScreen({super.key});
@@ -57,7 +56,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
 
       final enrolled = await Navigator.push<bool>(
         context,
-        MaterialPageRoute(builder: (_) => const FaceVerificationScreen(action: 'daftar')),
+        MaterialPageRoute(builder: (_) => const AttendancePermissionScreen(action: 'daftar')),
       );
       if (!mounted || enrolled != true) return;
 

@@ -8,7 +8,7 @@ import '../../../core/widgets/rawan_status_badge.dart';
 import '../../auth/presentation/auth_provider.dart';
 import '../../auth/presentation/login_screen.dart';
 import 'employee_provider.dart';
-import 'face_verification_screen.dart';
+import 'attendance_permission_screen.dart';
 
 class EmployeeProfileScreen extends StatelessWidget {
   const EmployeeProfileScreen({super.key});
@@ -22,7 +22,7 @@ class EmployeeProfileScreen extends StatelessWidget {
   Future<void> _enrollFace(BuildContext context) async {
     final enrolled = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => const FaceVerificationScreen(action: 'daftar')),
+      MaterialPageRoute(builder: (_) => const AttendancePermissionScreen(action: 'daftar')),
     );
     if (enrolled != true || !context.mounted) return;
 
