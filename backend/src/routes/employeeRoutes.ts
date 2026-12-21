@@ -21,7 +21,7 @@ const attendanceSchema = z.object({
 });
 
 const faceEnrollSchema = z.object({
-  face_embedding: z.array(z.number().finite()).min(16, 'Vektor wajah tidak lengkap.').max(2048, 'Vektor wajah terlalu panjang.'),
+  face_embedding: z.array(z.number().finite()).length(512, 'Embedding wajah harus berisi tepat 512 nilai.'),
 });
 
 const uploadDirectory = process.env.UPLOAD_DIR ?? './uploads';
@@ -122,7 +122,11 @@ async function processAttendance(request: Request, response: Response, next: Nex
     if (faceVerifyMode === 'strict') {
       if (!user.faceEmbedding) throw new AppError(422, 'Pendaftaran wajah belum dilakukan.', 'FACE_NOT_ENROLLED');
       if (!payload.face_embedding) throw new AppError(422, 'Embedding wajah diperlukan.', 'FACE_MISMATCH');
-      faceScore = cosineSimilarity(payload.face_embedding, user.faceEmbedding as number[]);
+      const enrolledEmbedding = user.faceEmbedding as number[];
+      if (payload.face_embedding.length !== 512 || enrolledEmbedding.length !== 512) {
+        throw new AppError(422, 'Registrasi wajah lama tidak kompatibel. Daftarkan ulang wajah.', 'FACE_MODEL_REENROLL_REQUIRED');
+      }
+      faceScore = cosineSimilarity(payload.face_embedding, enrolledEmbedding);
       if (faceScore < 0.75) throw new AppError(401, 'Wajah tidak cocok dengan profil karyawan.', 'FACE_MISMATCH');
     }
 

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +9,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/biometrics/face_embedding_service.dart';
 import 'attendance_success_screen.dart';
 import 'employee_provider.dart';
 import 'face_verification_failed_screen.dart';
@@ -34,6 +34,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
   bool _faceDetected = false;
   String _instruction = 'Posisikan wajah di dalam bingkai';
   Face? _lastDetectedFace;
+  Size? _frameSize;
   List<double>? _capturedEmbedding;
 
   @override
@@ -113,6 +114,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
 
       bool valid = false;
       if (faces.length == 1) {
+        _frameSize = Size(image.width.toDouble(), image.height.toDouble());
         final face = faces.first;
         final box = face.boundingBox;
         final headTurn = face.headEulerAngleY?.abs() ?? 90;
@@ -173,7 +175,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
       final bytes = await picture.readAsBytes();
       if (bytes.length < 100) throw StateError('Frame kamera terlalu kosong.');
 
-      final embedding = _extractNormalizedEmbedding(Uint8List.fromList(bytes));
+      final embedding = await _extractNormalizedEmbedding(Uint8List.fromList(bytes));
       if (!mounted) return;
       setState(() {
         _capturedEmbedding = embedding;
@@ -198,32 +200,12 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
     }
   }
 
-  List<double> _extractNormalizedEmbedding(Uint8List frameBytes) {
-    final length = frameBytes.length;
-    final start = (length * 0.20).floor();
-    final end = (length * 0.80).floor();
-    final span = math.max(1, end - start);
-
-    final features = List<double>.filled(128, 0);
-    for (var i = 0; i < 64; i++) {
-      final index = start + ((i * span) ~/ 64);
-      features[i] = frameBytes[index.clamp(0, length - 1)].toDouble() / 255.0;
-    }
-    for (var i = 0; i < 64; i++) {
-      final indexA = start + ((i * span) ~/ 64);
-      final indexB = start + (((i + 1) * span) ~/ 64);
-      final a = frameBytes[indexA.clamp(0, length - 1)].toDouble();
-      final b = frameBytes[indexB.clamp(0, length - 1)].toDouble();
-      features[64 + i] = (b - a).abs() / 255.0;
-    }
-
-    var norm = 0.0;
-    for (final value in features) {
-      norm += value * value;
-    }
-    norm = math.sqrt(norm);
-    if (norm == 0) return features;
-    return features.map((value) => value / norm).toList(growable: false);
+  Future<List<double>> _extractNormalizedEmbedding(Uint8List frameBytes) {
+    return FaceEmbeddingService.instance.createEmbedding(
+      jpegBytes: frameBytes,
+      faceBox: _lastDetectedFace?.boundingBox,
+      frameSize: _frameSize,
+    );
   }
 
   List<double> _createEmbedding() => _capturedEmbedding ?? const [];
@@ -234,7 +216,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
 
     final provider = context.read<EmployeeProvider>();
     final embedding = _createEmbedding();
-    if (embedding.length < 16) {
+    if (embedding.length != 512) {
       setState(() => _isSubmitting = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -285,6 +267,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
     }
     _cameraController?.dispose();
     _faceDetector?.close();
+    FaceEmbeddingService.instance.dispose();
     super.dispose();
   }
 

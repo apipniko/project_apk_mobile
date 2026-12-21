@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/rawan_status_badge.dart';
 import '../../auth/presentation/auth_provider.dart';
+import '../../auth/presentation/login_screen.dart';
 import '../data/hr_provider.dart';
 import 'hr_leave_screens.dart';
 
@@ -49,6 +50,40 @@ class _HrDashboardScreenState extends State<HrDashboardScreen> {
     }
   }
 
+  Future<void> _logout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari RAWAN?'),
+        content: const Text('Sesi admin akan diakhiri dan Anda harus masuk kembali untuk menggunakan aplikasi.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'Keluar',
+              style: TextStyle(
+                color: AppColors.statusDanger,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    await context.read<AuthProvider>().logout();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
@@ -82,11 +117,43 @@ class _HrDashboardScreenState extends State<HrDashboardScreen> {
               Text(DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(DateTime.now()),
                   style: Theme.of(context).textTheme.bodyMedium),
             ])),
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: AppColors.surfaceWhite, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.borderSubtle)),
-              child: const Icon(Icons.notifications_none_outlined, color: AppColors.primaryAction),
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceWhite,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.borderSubtle),
+                  ),
+                  child: const Icon(
+                    Icons.notifications_none_outlined,
+                    color: AppColors.primaryAction,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Tooltip(
+                  message: 'Keluar',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _logout,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceWhite,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.borderSubtle),
+                      ),
+                      child: const Icon(
+                        Icons.logout,
+                        color: AppColors.statusDanger,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ]),
           const SizedBox(height: 16),
