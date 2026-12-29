@@ -18,7 +18,6 @@ app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? '*' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
-app.use('/uploads', express.static(process.env.UPLOAD_DIR ?? './uploads'));
 
 app.get('/api/health', (_request, response) => {
   sendSuccess(response, 'Layanan RAWAN API berjalan.', { service: 'RAWAN API' });

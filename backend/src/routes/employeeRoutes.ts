@@ -1,7 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
-import path from 'node:path';
-import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { getSupabase } from '../config/supabase';
 import { z } from 'zod';
 import { AttendanceStatus, LeaveCategory } from '@prisma/client';
 import { prisma } from '../config/prisma';
@@ -24,10 +24,8 @@ const faceEnrollSchema = z.object({
   face_embedding: z.array(z.number().finite()).min(16, 'Vektor wajah tidak lengkap.').max(2048, 'Vektor wajah terlalu panjang.'),
 });
 
-const uploadDirectory = process.env.UPLOAD_DIR ?? './uploads';
-fs.mkdirSync(uploadDirectory, { recursive: true });
 const upload = multer({
-  dest: uploadDirectory,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_request, file, callback) => {
     const allowed = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -37,6 +35,21 @@ const upload = multer({
     callback(null, true);
   },
 });
+
+const ATTACHMENT_BUCKET = process.env.SUPABASE_ATTACHMENT_BUCKET ?? 'leave-attachments';
+
+async function uploadAttachment(file: Express.Multer.File): Promise<string> {
+  const ext = file.originalname.split('.').pop() ?? 'bin';
+  const objectPath = `${randomUUID()}.${ext}`;
+  const { error } = await getSupabase().storage
+    .from(ATTACHMENT_BUCKET)
+    .upload(objectPath, file.buffer, { contentType: file.mimetype, upsert: false });
+  if (error) {
+    throw new AppError(500, 'Gagal mengunggah lampiran.', 'ATTACHMENT_UPLOAD_FAILED');
+  }
+  const { data } = getSupabase().storage.from(ATTACHMENT_BUCKET).getPublicUrl(objectPath);
+  return data.publicUrl;
+}
 
 router.get('/dashboard', async (request: Request, response: Response, next: NextFunction) => {
   try {
@@ -259,7 +272,7 @@ router.post('/leave-requests', upload.single('attachment'), async (request: Requ
         endDate,
         totalDays,
         reason: payload.reason,
-        attachmentUrl: request.file ? `/${path.relative('.', request.file.path).replace(/\\/g, '/')}` : null,
+        attachmentUrl: request.file ? await uploadAttachment(request.file) : null,
       },
     });
     return sendSuccess(response, 'Pengajuan berhasil dikirim.', leave, 201);
